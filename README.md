@@ -5,31 +5,38 @@ multi-year wind data from MIDAS Open.
 
 ## Features
 
-- Default dataset: Hourly weather observations (RAW, qc-version-0)
+- Default dataset: Hourly weather observations
 - Optional dataset: Mean wind observations
 - Optional data state: Latest/QC (qc-version-1)
 - Station search and selection from MIDAS metadata
 - Auto-detects available years per station
 - Download a year range or quick ranges (last 10 / 15 / 30 years)
-- Embedded interactive station map with hover details and click-to-select
+- Interactive map for finding the nearest stations to a clicked location
 
 ## Requirements
 
-- Windows / macOS / Linux
+- Windows is the easiest platform to use because this repo includes a launcher
+  and shortcut creator
+- macOS and Linux can run the app manually with Python
 - Python 3.10+
 - A CEDA account with access to MIDAS Open
 
 ## Quick Start
 
-### Option 1: Run directly with pip
+### Option 1: Recommended on Windows
 
-```bash
-# Install dependencies
-pip install -r requirements.txt
+1. Download this repository as a ZIP file, or clone it if you prefer.
+2. Extract it to a normal folder where you have write access, for example inside
+   `Documents` or another folder in your user profile.
+3. Open the `windows/` folder.
+4. Run `Create_MidasWindDownloader_Shortcut.vbs` once to create a Desktop
+   shortcut.
+5. Launch the tool using the new Desktop shortcut.
 
-# Run the application
-python midas_wind_gui.py
-```
+On first launch, the shortcut runs `windows/launch_midas_wind_downloader.bat`.
+That script creates a local virtual environment in the repo folder, installs
+the required packages, and then launches the GUI. Later launches reuse the same
+environment unless dependencies need to be installed again.
 
 If the in-app Login button fails due to a temporary CEDA server error, you can
 generate a token manually at https://services.ceda.ac.uk/account/token/ and
@@ -37,32 +44,16 @@ paste it into the "Or paste token" field.
 
 You can also click **Open token page** in the app to open that URL directly.
 
-## Saving login details
+## Saving Login Details
 
-Use **Save token** to store your username and/or token locally so you can reload
-them later with **Load saved**. Passwords are never stored. The data is written
-to `~/.midas_wind_downloader.json` on your machine.
+Use **Save token** to store your username and/or token locally so you can
+reload them later with **Load saved**. Passwords are never stored. Saved
+details are written to `~/.midas_wind_downloader.json` only when you choose to
+save them.
 
-### Option 2: Windows one-click launcher
-
-Inside the `windows/` folder:
-
-- `launch_midas_wind_downloader.bat` creates/uses a local venv, installs
-  requirements (first run), and launches the GUI.
-- `Create_MidasWindDownloader_Shortcut.vbs` creates a Desktop shortcut.
-
-### Option 3: Using a virtual environment (recommended)
+### Option 2: Run directly with pip
 
 ```bash
-# Create virtual environment
-python -m venv venv
-
-# Activate (Windows)
-venv\Scripts\activate
-
-# Activate (macOS/Linux)
-source venv/bin/activate
-
 # Install dependencies
 pip install -r requirements.txt
 
@@ -70,9 +61,23 @@ pip install -r requirements.txt
 python midas_wind_gui.py
 ```
 
-## Quick Smoke Check
+### Option 3: Using a virtual environment
 
-Run the app to confirm the GUI opens without errors:
+```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# macOS/Linux
+source venv/bin/activate
+
+pip install -r requirements.txt
+
+python midas_wind_gui.py
+```
+
+## Quick Smoke Check
 
 ```bash
 python midas_wind_gui.py
@@ -80,38 +85,22 @@ python midas_wind_gui.py
 
 ## Map View
 
-The GUI embeds an interactive station map (TkinterMapView) alongside the
-station controls. Hover a marker to see station details and click a marker to
-select it in the main UI. Use the **Open map...** button in the Station
-Selection section of the GUI. You can open the map before logging in; station
-markers appear after you log in and reload stations.
+The GUI includes an embedded map powered by TkinterMapView, and it loads when
+the app starts.
 
-By default the map displays up to 10 stations with coordinates to keep the view
-responsive. The status line in the map panel shows how many markers are loaded.
-Use the station search box to filter the markers shown on the map (for example,
-type a station name or ID, and the map will focus on matching stations).
-
-You can also click anywhere on the map to show the 10 nearest stations to that
-point. Use **Clear map selection** to return to the search-based view.
-
-Hover the small "i" icon next to the QC options for a brief explanation of
-qc-version-0 vs qc-version-1.
-
-Hover the "i" icon next to **Open map...** for a quick reminder on how to use
-the map selection.
+After you log in and reload station metadata, click a point on the map to show
+up to 10 nearest stations with coordinates. Hover a marker to see station
+details and click a marker to select it in the main UI. Use **Clear map
+selection** to clear the clicked reference point and nearest-station results.
 
 If the metadata provides only eastings/northings, the tool converts them to
-latitude/longitude (via `pyproj`) so markers can still be shown.
+latitude/longitude with `pyproj` so markers can still be shown.
 
-Troubleshooting:
-- If the map pane is blank, reinstall requirements: `pip install -r requirements.txt`.
-- If no markers appear, confirm the station metadata contains `latitude` and
-  `longitude` columns (or update `LATITUDE_COLS` / `LONGITUDE_COLS`).
-
-Map FAQ:
-- Q: Why don't I see any markers? A: The metadata likely has no lat/lon fields.
-- Q: Why does the map not load? A: Confirm `tkintermapview` is installed.
-- Q: Can I change the marker style? A: Customize it in `station_map.py`.
+Map troubleshooting:
+- If the map pane is blank, reinstall dependencies with
+  `pip install -r requirements.txt`.
+- If no markers appear, confirm the metadata contains latitude/longitude or
+  convertible easting/northing fields.
 
 ## Running Tests
 
@@ -127,13 +116,18 @@ python -m pyflakes midas_wind_gui.py
 python -m mypy midas_wind_gui.py
 ```
 
+Contributor notes are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Notes
 
-- MIDAS Open is released in dataset versions like `202507`.
-- "RAW" is typically stored under `qc-version-0` and "Latest/QC" under
-  `qc-version-1`.
+- Dataset versions are entered as 6 digits such as `202507`. The current app
+  default is `202507`, but you can change it in the GUI.
+- `RAW` is typically stored under `qc-version-0`.
+- `Latest/QC` is typically stored under `qc-version-1`.
+- If the requested QC folder is not present for a station, the year scan can
+  fall back to `qc-version-1`. The UI shows the QC folder actually used.
 
-## Project structure
+## Project Structure
 
 ```
 .

@@ -28,6 +28,17 @@ The application supports:
 
 ## Installation
 
+Recommended on Windows:
+
+1. Download this repository and extract it to a folder where you have write
+   access.
+2. Open `windows/` and run `Create_MidasWindDownloader_Shortcut.vbs`.
+3. Launch the Desktop shortcut that it creates.
+4. On first launch, wait while the launcher creates the local virtual
+   environment and installs dependencies.
+
+Manual install:
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -71,11 +82,12 @@ Save/load details:
 - Click Save token to store your username and/or token locally.
 - Click Load saved to restore them later.
 - Passwords are never stored.
-- Saved data is stored at ~/.midas_wind_downloader.json.
+- Saved data is written to `~/.midas_wind_downloader.json` only when you choose
+  to save it.
 
 ### 2) Dataset + Data State
 
-- Dataset version (YYYYMM): e.g. 202507.
+- Dataset version (YYYYMM): a 6-digit value such as `202507`.
 - Dataset:
   - Hourly weather obs (default)
   - Mean wind obs
@@ -84,7 +96,8 @@ Save/load details:
   - Latest/QC (qc-version-1)
 
 Hover the small "i" icon next to the QC options for a brief explanation.
-Hover the "i" icon next to Open map... for a quick reminder on how to use the map.
+Hover the "i" icon next to the map note for a quick reminder on how to use the
+map.
 
 Click Reload stations after changing dataset version or dataset type.
 
@@ -93,8 +106,8 @@ Click Reload stations after changing dataset version or dataset type.
 - Use the search box to filter stations by ID, name, or county.
 - Select a station from the dropdown.
 - The app will scan available years in the background.
-- Use Open map... to view and select stations on the map. The map can be opened
-  before logging in, and markers will populate after station metadata loads.
+- The interactive map loads when the app starts. Markers are only shown after
+  station metadata is loaded and you click a point on the map.
 
 Station labels are formatted as:
 
@@ -126,6 +139,9 @@ The tool interacts with three CEDA endpoints:
 - Data downloads (authenticated)
   - https://dap.ceda.ac.uk + archive path + ?download=1
 
+Directory inspection uses the public JSON listing endpoint. Station metadata CSV
+downloads and yearly data downloads use the authenticated DAP endpoint.
+
 ### Dataset Profiles
 
 The tool uses dataset profiles to locate data and metadata.
@@ -149,6 +165,10 @@ When you select a station:
 2. It finds a station directory whose name starts with the station src_id.
 3. It finds the QC subdirectory (qc-version-0 or qc-version-1).
 4. It lists all CSV files and extracts years from filenames.
+
+If the requested QC directory is missing for a station, the scan falls back to
+`qc-version-1` when available. The `Available years` status text shows which QC
+folder was actually used.
 
 ### Station Directory Matching
 
@@ -201,19 +221,15 @@ C:\Downloads\202507_Hourly_weather_obs_00708_Heathrow\
 
 ## Map View
 
-The embedded map uses TkinterMapView and shows stations with available
-latitude/longitude. Hover a marker for details and click to select a station in
-the main UI.
+The embedded map uses TkinterMapView and works with stations that have latitude
+and longitude values, or metadata that can be converted from easting/northing.
 
-The map displays up to 10 stations with coordinates by default. The status line
-under the map shows how many markers are loaded.
-Use the station search field to filter the markers shown on the map.
+After station metadata is loaded, click a point on the map to show up to 10
+nearest stations with coordinates. Hover a marker for details and click it to
+select that station in the main UI.
 
-You can also click anywhere on the map to show the 10 nearest stations to that
-point. Use Clear map selection to return to the search-based view.
-
-If the metadata provides only eastings/northings, the tool converts them to
-latitude/longitude (via pyproj) so markers can still be shown.
+Use `Clear map selection` to remove the clicked reference point and nearest
+station results.
 
 Tooltip details:
 - Station name
@@ -227,15 +243,16 @@ Map troubleshooting:
   longitude columns (or update LATITUDE_COLS / LONGITUDE_COLS).
 
 Map FAQ:
-- Q: Why don't I see any markers? A: The metadata likely has no lat/lon fields.
-- Q: Why does the map not load? A: Confirm tkintermapview is installed.
-- Q: Can I change the marker style? A: Customize it in station_map.py.
-
-Screenshot (optional):
-- Add a screenshot at docs/map_view.png and reference it from this guide.
+- Q: Why do I not see markers immediately when the app opens?
+  A: The map loads immediately, but markers appear only after station metadata
+  is loaded and you click a point to request the nearest stations.
+- Q: Why does the map not load? A: Confirm `tkintermapview` is installed.
+- Q: Can I change the marker style? A: Yes, in `station_map.py`.
 
 ## Security Notes
 
 - Credentials are only used to request a short-lived token.
-- Tokens are stored in memory only and are not written to disk.
+- Tokens remain in memory unless you explicitly click `Save token`.
+- If you click `Save token`, the saved username/token are written to
+  `~/.midas_wind_downloader.json`.
 - Downloads use HTTPS and CEDA authentication.

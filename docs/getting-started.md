@@ -6,7 +6,20 @@
 - A CEDA account with MIDAS Open access
 - Internet access to the CEDA services
 
-## Install
+## Option 1: Recommended on Windows
+
+1. Download this repository as a ZIP file, or clone it.
+2. Extract it to a normal user-writable folder such as `Documents`.
+3. Open the `windows/` folder.
+4. Run `Create_MidasWindDownloader_Shortcut.vbs` to create a Desktop shortcut.
+5. Start the application from that shortcut.
+
+On first launch, the shortcut runs `launch_midas_wind_downloader.bat`. That
+script creates a local virtual environment in the repo folder, installs the
+required packages, and launches the GUI. The first launch can take a little
+longer because of the environment setup.
+
+## Option 2: Manual install
 
 ```bash
 pip install -r requirements.txt
@@ -34,14 +47,15 @@ Run the GUI directly:
 python midas_wind_gui.py
 ```
 
-## Windows launcher
+## Windows Launcher Files
 
 The `windows/` folder includes:
 
-- `launch_midas_wind_downloader.bat` for a one-click start
-- `Create_MidasWindDownloader_Shortcut.vbs` for a desktop shortcut
+- `Create_MidasWindDownloader_Shortcut.vbs` to create a Desktop shortcut
+- `launch_midas_wind_downloader.bat` to create or reuse the local environment
+  and launch the GUI
 
-## Quick smoke test
+## Quick Smoke Test
 
 You can verify the app starts cleanly with:
 
@@ -54,3 +68,5 @@ If you are working on the codebase, tests can be run with:
 ```bash
 python -m pytest test_midas_wind.py -v
 ```
+
+Contributor/developer notes are in `../CONTRIBUTING.md`.

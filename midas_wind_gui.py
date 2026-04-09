@@ -495,12 +495,13 @@ class App(tk.Tk):
         self.worker: threading.Thread | None = None
         self.map_widget = None
         self.map_status_var = tk.StringVar(
-            value="Map not loaded. Click Open map… to load station markers."
+            value="Map ready. Login and reload stations, then click a point."
         )
         self.map_placeholder = None
         self.map_point: tuple[float, float] | None = None
 
         self._build_ui()
+        self.after_idle(self.open_map)
         self._load_saved_credentials()
 
     # ---------------- UI ----------------
@@ -564,24 +565,24 @@ class App(tk.Tk):
         self.dataset_combo.grid(row=0, column=3, sticky="w", padx=6, pady=6)
         self.dataset_combo.bind("<<ComboboxSelected>>", lambda _ev: self.reload_stations())
 
-        ttk.Label(ds, text="Data state:").grid(row=0, column=4, sticky="w", padx=6, pady=6)
+        ttk.Label(ds, text="Data state:").grid(row=1, column=0, sticky="w", padx=6, pady=6)
         self.qc_var = tk.StringVar(value="0")  # RAW default
         ttk.Radiobutton(ds, text="RAW (qc-version-0)", value="0", variable=self.qc_var, command=self.rescan_years_if_ready).grid(
-            row=0, column=5, sticky="w", padx=4, pady=6
+            row=1, column=1, columnspan=2, sticky="w", padx=4, pady=6
         )
         ttk.Radiobutton(ds, text="Latest/QC (qc-version-1)", value="1", variable=self.qc_var, command=self.rescan_years_if_ready).grid(
-            row=0, column=6, sticky="w", padx=4, pady=6
+            row=1, column=3, columnspan=2, sticky="w", padx=4, pady=6
         )
 
         info = ttk.Label(ds, text="i", relief="solid", borderwidth=1, padding=(4, 1))
-        info.grid(row=0, column=7, sticky="w", padx=6, pady=6)
+        info.grid(row=1, column=5, sticky="w", padx=6, pady=6)
         _attach_tooltip(
             info,
             "qc-version-0: raw observations.\n"
             "qc-version-1: quality-controlled data (latest).",
         )
 
-        ttk.Button(ds, text="Reload stations", command=self.reload_stations).grid(row=0, column=8, sticky="w", padx=6, pady=6)
+        ttk.Button(ds, text="Reload stations", command=self.reload_stations).grid(row=1, column=6, sticky="w", padx=6, pady=6)
 
         st = ttk.LabelFrame(left, text="3) Station selection")
         st.pack(fill="x", **pad)
@@ -592,14 +593,15 @@ class App(tk.Tk):
         e.grid(row=0, column=1, sticky="we", padx=6, pady=6)
         e.bind("<KeyRelease>", lambda _ev: self.apply_filter())
 
-        self.map_btn = ttk.Button(st, text="Open map…", command=self.open_map)
+        self.map_btn = ttk.Button(st, text="Map opens on launch", state="disabled")
         self.map_btn.grid(row=0, column=2, sticky="w", padx=6, pady=6)
         map_info = ttk.Label(st, text="i", relief="solid", borderwidth=1, padding=(4, 1))
         map_info.grid(row=0, column=3, sticky="w", padx=4, pady=6)
         _attach_tooltip(
             map_info,
-            "Open the map, then click a point to show\n"
-            "the 10 nearest stations. Use Clear map\n"
+            "The map opens automatically. Click a\n"
+            "point to show the 10 nearest stations.\n"
+            "Use Clear map\n"
             "selection to reset.",
         )
 
@@ -824,7 +826,6 @@ class App(tk.Tk):
 
     def open_map(self):
         if self.map_widget:
-            messagebox.showinfo("Map", "Map is already loaded.")
             return
 
         try:
